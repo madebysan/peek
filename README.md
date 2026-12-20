@@ -37,7 +37,11 @@ Peek is for nearby eyes, not a security control. How screenshots, recordings, sc
 
 ## Install
 
-Get it on the [Mac App Store](https://apps.apple.com/us/app/peek-screen-privacy/id6800797352?mt=12). To build it, you need Swift 5.9 and macOS 13: `./build-app.sh` builds, signs and packages `Peek.dmg`, and the Xcode project comes from `project.yml` with XcodeGen. Help is in [SUPPORT.md](SUPPORT.md).
+Get it on the [Mac App Store](https://apps.apple.com/us/app/peek-screen-privacy/id6800797352?mt=12). Help is in [SUPPORT.md](SUPPORT.md).
+
+### Build locally
+
+Open the included `Peek.xcodeproj`, select Peek and run the Debug configuration on your Mac. Or run `./build-app.sh` with Xcode installed. It builds a locally signed copy in `.build/local/Build/Products/Debug/`. No Developer ID or notarization profile is needed. See [release packaging](docs/how-it-works.md#release-packaging) for distribution.
 
 ---
 

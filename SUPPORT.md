@@ -9,6 +9,8 @@ Need help with Peek? This page covers the most common questions and explains how
 - **Change the overlay:** Open **Settings** from the menu.
 - **Quit Peek:** Choose **Quit Peek** from the menu or use the **Quit Peek** button in Settings.
 
+If the global shortcut conflicts with another app at launch, use the eye menu to toggle Peek. Choose **Shortcut Unavailable. Open Settings…** to record another combination.
+
 If the eye icon is not visible, open Peek again from your Applications folder. Peek is a menu bar app, so it does not show a Dock icon.
 
 ## Ask a question or report a problem

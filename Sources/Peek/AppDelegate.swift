@@ -43,6 +43,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var settingsWindow: SettingsWindow?
 
     // Global hotkey reference
+    private let shortcutWarning = NSMenuItem(title: "Shortcut Unavailable. Open Settings…", action: #selector(openSettings), keyEquivalent: "")
+    private var shortcutAvailable = false
     private var hotKeyRef: EventHotKeyRef?
     private var hotKeyHandlerInstalled = false
 
@@ -164,20 +166,23 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             defaults.set(Int(newValue.carbonModifiers), forKey: shortcutModifiersKey)
 
             // Re-register the hotkey with the new shortcut
-            if !reregisterHotKey() {
+            shortcutAvailable = reregisterHotKey()
+            if !shortcutAvailable {
                 // Registration failed (shortcut conflict) — revert
                 defaults.set(Int(previous.keyCode), forKey: shortcutKeyCodeKey)
                 defaults.set(Int(previous.carbonModifiers), forKey: shortcutModifiersKey)
 
+                shortcutAvailable = reregisterHotKey()
                 let alert = NSAlert()
                 alert.messageText = "Shortcut Unavailable"
-                alert.informativeText = "The shortcut \(newValue.displayString) could not be registered. It may conflict with another application. The previous shortcut \(previous.displayString) has been restored."
+                alert.informativeText = "The shortcut \(newValue.displayString) could not be registered. It may conflict with another application."
+                alert.informativeText += shortcutAvailable
+                    ? " The previous shortcut \(previous.displayString) has been restored."
+                    : " Choose a different shortcut or use the menu bar."
                 alert.alertStyle = .warning
                 alert.addButton(withTitle: "OK")
                 alert.runModal()
 
-                // Re-register the previous working shortcut
-                _ = reregisterHotKey()
             }
 
             updateToggleMenuItem()
@@ -212,7 +217,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         )
 
         // Register global hotkey ⌥⌘P
-        registerHotKey()
+        shortcutAvailable = registerHotKey()
+        updateToggleMenuItem()
 
         #if DEBUG
         let arguments = Set(ProcessInfo.processInfo.arguments)
@@ -246,6 +252,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         toggleItem.target = self
         toggleItem.keyEquivalentModifierMask = sc.appKitModifierMask
         statusMenu.addItem(toggleItem)
+        shortcutWarning.target = self
+        statusMenu.addItem(shortcutWarning)
 
         statusMenu.addItem(.separator())
 
@@ -426,7 +434,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         guard let toggleItem = statusMenu.items.first(where: { $0.action == #selector(toggleFromMenu) }) else { return }
         let sc = currentShortcut
         toggleItem.title = isActive ? "Turn Peek Off" : "Turn Peek On"
-        toggleItem.keyEquivalent = sc.keyEquivalentCharacter
+        shortcutWarning.isHidden = shortcutAvailable
+        statusItem.button?.toolTip = shortcutAvailable ? "Peek" : "Shortcut unavailable. Choose a new one in Settings."
+        toggleItem.keyEquivalent = shortcutAvailable ? sc.keyEquivalentCharacter : ""
         toggleItem.keyEquivalentModifierMask = sc.appKitModifierMask
     }
 

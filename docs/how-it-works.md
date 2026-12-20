@@ -25,4 +25,8 @@ Three styles: Light Blur, Dark Blur and Blackout. The Intensity slider in Settin
 
 ## Built with
 
-Swift and AppKit with no external dependencies (system frameworks only: Cocoa, Carbon for the global shortcut, QuartzCore and ServiceManagement for launch at login). The Xcode project is generated from `project.yml` with XcodeGen; `./build-app.sh` compiles a release build, creates `Peek.app` and packages `Peek.dmg`.
+Swift and AppKit with no external dependencies (system frameworks only: Cocoa, Carbon for the global shortcut, QuartzCore and ServiceManagement for launch at login). The Xcode project is generated from `project.yml` with XcodeGen. The included project and the default build script use local Debug signing for development.
+
+## Release packaging
+
+Only maintainers distributing a build should run `./build-app.sh --release`. This signs the app and disk image with a Developer ID Application certificate and submits both to Apple for notarization using the `notarytool` profile. Each run uses a new folder under `.build/distribution/`.
