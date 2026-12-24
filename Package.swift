@@ -9,6 +9,7 @@ let package = Package(
             name: "Peek",
             path: "Sources/Peek",
             exclude: ["Info.plist", "Peek.entitlements", "PrivacyInfo.xcprivacy"]
-        )
+        ),
+        .testTarget(name: "PeekTests", dependencies: ["Peek"])
     ]
 )

@@ -417,14 +417,21 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             guard let screen = window.screen ?? NSScreen.main else { continue }
             let overlayView = window.contentView as? OverlayView
 
-            // Convert global mouse coordinates to screen-local (bottom-left origin)
-            // Both NSEvent.mouseLocation and CGContext use bottom-left, so no flip needed
-            let localX = mouseLocation.x - screen.frame.origin.x
-            let localY = mouseLocation.y - screen.frame.origin.y
-
-            let isOnThisScreen = screen.frame.contains(mouseLocation)
-            overlayView?.updateMousePosition(x: localX, y: localY, visible: isOnThisScreen)
+            let pointer = Self.pointerPosition(mouseLocation, on: screen.frame)
+            overlayView?.updateMousePosition(x: pointer.x, y: pointer.y, visible: pointer.isOnScreen)
         }
+    }
+
+    /// The pointer in one screen's own coordinates, and whether it is on that screen.
+    static func pointerPosition(_ mouseLocation: NSPoint, on screenFrame: NSRect) -> (x: CGFloat, y: CGFloat, isOnScreen: Bool) {
+        // Convert global mouse coordinates to screen-local (bottom-left origin)
+        // Both NSEvent.mouseLocation and CGContext use bottom-left, so no flip needed
+        let localX = mouseLocation.x - screenFrame.origin.x
+        let localY = mouseLocation.y - screenFrame.origin.y
+
+        // Not contains(): a pointer pushed to the top edge sits exactly on maxY
+        let isOnScreen = NSMouseInRect(mouseLocation, screenFrame, false)
+        return (localX, localY, isOnScreen)
     }
 
     // MARK: - Menu item sync
